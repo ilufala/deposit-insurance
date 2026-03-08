@@ -1,0 +1,596 @@
+<!DOCTYPE html> 
+<html lang="zh-CN"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> 
+    <title>存款保险 守护您的财富</title> 
+    <script src="https://cdn.tailwindcss.com"></script> 
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet"> 
+    <style> 
+        * { 
+            font-family: 'Noto Sans SC', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        } 
+        body { 
+            overflow-x: hidden; 
+            background: #0f172a; 
+        } 
+        /* 自定义动画 */ 
+        @keyframes float { 
+            0%, 100% { transform: translateY(0px); } 
+            50% { transform: translateY(-20px); } 
+        } 
+        @keyframes pulse-glow { 
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.5); } 
+            50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.8); } 
+        } 
+        @keyframes slide-up { 
+            from { opacity: 0; transform: translateY(30px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        } 
+        @keyframes rotate-slow { 
+            from { transform: rotate(0deg); } 
+            to { transform: rotate(360deg); } 
+        } 
+        @keyframes shimmer { 
+            0% { background-position: -1000px 0; } 
+            100% { background-position: 1000px 0; } 
+        } 
+        .animate-float { animation: float 6s ease-in-out infinite; } 
+        .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; } 
+        .animate-slide-up { animation: slide-up 0.8s ease-out forwards; } 
+        .animate-rotate-slow { animation: rotate-slow 20s linear infinite; } 
+        .glass-effect { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+        } 
+        .text-gradient { 
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            background-clip: text; 
+        } 
+        .shimmer { 
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); 
+            background-size: 1000px 100%; 
+            animation: shimmer 2s infinite linear; 
+        } 
+        /* 滚动触发动画 */ 
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(30px); 
+            transition: all 0.8s ease-out; 
+        } 
+        .reveal.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        } 
+        /* 3D卡片效果 */ 
+        .card-3d { 
+            transform-style: preserve-3d; 
+            transition: transform 0.3s ease; 
+        } 
+        .card-3d:hover { 
+            transform: rotateY(5deg) rotateX(5deg) translateY(-10px); 
+        } 
+        /* 粒子背景 */ 
+        .particle { 
+            position: absolute; 
+            border-radius: 50%; 
+            background: rgba(96, 165, 250, 0.3); 
+            pointer-events: none; 
+        } 
+        /* 进度条动画 */ 
+        .progress-bar { 
+            width: 0; 
+            transition: width 1.5s ease-out; 
+        } 
+        .progress-bar.active { 
+            width: 100%; 
+        } 
+        /* 标签切换 */ 
+        .tab-content { 
+            display: none; 
+            opacity: 0; 
+            transition: opacity 0.3s ease; 
+        } 
+        .tab-content.active { 
+            display: block; 
+            opacity: 1; 
+        } 
+        /* 手风琴效果 */ 
+        .accordion-content { 
+            max-height: 0; 
+            overflow: hidden; 
+            transition: max-height 0.3s ease-out; 
+        } 
+        .accordion-item.active .accordion-content { 
+            max-height: 500px; 
+        } 
+        .accordion-item.active .accordion-icon { 
+            transform: rotate(180deg); 
+        } 
+        /* 按钮涟漪效果 */ 
+        .ripple { 
+            position: relative; 
+            overflow: hidden; 
+        } 
+        .ripple::after { 
+            content: ''; 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            top: 0; 
+            left: 0; 
+            pointer-events: none; 
+            background-image: radial-gradient(circle, #fff 10%, transparent 10.01%); 
+            background-repeat: no-repeat; 
+            background-position: 50%; 
+            transform: scale(10, 10); 
+            opacity: 0; 
+            transition: transform .5s, opacity 1s; 
+        } 
+        .ripple:active::after { 
+            transform: scale(0, 0); 
+            opacity: .3; 
+            transition: 0s; 
+        }
+
+        /* 微信分享引导层 */
+        .wx-share-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 99999;
+            display: none;
+        }
+        .wx-share-tip {
+            position: absolute;
+            top: 12px;
+            right: 24px;
+            color: #fff;
+            font-size: 16px;
+            text-align: right;
+            line-height: 1.5;
+        }
+    </style> 
+</head> 
+<body class="text-white"> 
+
+    <!-- 固定导航 --> 
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 opacity-0 -translate-y-full"> 
+        <div class="glass-effect px-4 py-3"> 
+            <div class="max-w-md mx-auto flex justify-between items-center"> 
+                <div class="flex items-center gap-2"> 
+                    <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center"> 
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path> 
+                        </svg> 
+                    </div> 
+                    <span class="font-bold text-lg">存款保险</span> 
+                </div> 
+                <button onclick="scrollToTop()" class="text-sm text-blue-400">回到顶部</button> 
+            </div> 
+        </div> 
+    </nav> 
+
+    <!-- 第一屏：英雄区 --> 
+    <section class="relative min-h-screen flex flex-col justify-center items-center overflow-hidden bg-gradient-to-b from-slate-900 via-blue-900 to-slate-900"> 
+        <!-- 动态背景粒子 --> 
+        <div id="particles" class="absolute inset-0 overflow-hidden"></div> 
+        <!-- 装饰性圆环 --> 
+        <div class="absolute w-96 h-96 border border-blue-500/20 rounded-full animate-rotate-slow"></div> 
+        <div class="absolute w-72 h-72 border border-purple-500/20 rounded-full animate-rotate-slow" style="animation-direction: reverse; animation-duration: 15s;"></div> 
+        <!-- 主内容 --> 
+        <div class="relative z-10 text-center px-6 max-w-md mx-auto"> 
+            <div class="mb-6 inline-block animate-float"> 
+                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-400 to-purple-600 rounded-3xl flex items-center justify-center shadow-2xl animate-pulse-glow"> 
+                    <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path> 
+                    </svg> 
+                </div> 
+            </div> 
+            <h1 class="text-4xl font-black mb-4 leading-tight animate-slide-up"> 
+                存款保险<br> 
+                <span class="text-gradient">为您的存款保驾护航</span> 
+            </h1> 
+            <p class="text-blue-200 text-lg mb-8 animate-slide-up" style="animation-delay: 0.2s"> 
+                国家法定保障 · 50万元全额赔付<br> 
+                让您安心储蓄，无忧未来 
+            </p> 
+            <button onclick="scrollToSection('calculator')" class="ripple bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg transform transition hover:scale-105 animate-slide-up" style="animation-delay: 0.4s"> 
+                了解保障额度 
+            </button> 
+            <div class="mt-12 animate-slide-up" style="animation-delay: 0.6s"> 
+                <div class="flex justify-center gap-8 text-sm text-blue-300"> 
+                    <div class="flex items-center gap-2"> 
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 
+                        <span>100%安全</span> 
+                    </div> 
+                    <div class="flex items-center gap-2"> 
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 
+                        <span>即时赔付</span> 
+                    </div> 
+                    <div class="flex items-center gap-2"> 
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg> 
+                        <span>国家信用</span> 
+                    </div> 
+                </div> 
+            </div> 
+        </div> 
+        <!-- 滚动提示 --> 
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce"> 
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path> 
+            </svg> 
+        </div> 
+    </section> 
+
+    <!-- 第二屏：核心数据可视化 --> 
+    <section class="py-20 px-4 bg-slate-900 relative overflow-hidden"> 
+        <div class="max-w-md mx-auto"> 
+            <div class="reveal text-center mb-12"> 
+                <h2 class="text-3xl font-bold mb-4">保障范围一览</h2> 
+                <div class="w-16 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto rounded-full"></div> 
+            </div> 
+            <!-- 50万保障额度卡片 --> 
+            <div class="reveal glass-effect rounded-3xl p-8 mb-6 relative overflow-hidden card-3d"> 
+                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl"></div> 
+                <div class="relative z-10"> 
+                    <div class="text-5xl font-black text-gradient mb-2">50万元</div> 
+                    <div class="text-blue-200 mb-4">最高偿付限额</div> 
+                    <div class="space-y-3"> 
+                        <div class="flex justify-between items-center text-sm"> 
+                            <span class="text-gray-400">本金保障</span> 
+                            <span class="text-green-400 font-bold">100%覆盖</span> 
+                        </div> 
+                        <div class="w-full bg-slate-700 rounded-full h-2"> 
+                            <div class="progress-bar bg-gradient-to-r from-green-400 to-blue-500 h-2 rounded-full" data-width="100%"></div> 
+                        </div> 
+                        <div class="flex justify-between items-center text-sm"> 
+                            <span class="text-gray-400">利息保障</span> 
+                            <span class="text-green-400 font-bold">100%覆盖</span> 
+                        </div> 
+                        <div class="w-full bg-slate-700 rounded-full h-2"> 
+                            <div class="progress-bar bg-gradient-to-r from-green-400 to-blue-500 h-2 rounded-full" data-width="100%"></div> 
+                        </div> 
+                    </div> 
+                </div> 
+            </div> 
+            <!-- 统计网格 --> 
+            <div class="grid grid-cols-2 gap-4"> 
+                <div class="reveal glass-effect rounded-2xl p-6 text-center" style="transition-delay: 0.1s"> 
+                    <div class="text-3xl font-bold text-blue-400 mb-1">超99%</div> 
+                    <div class="text-xs text-gray-400">存款人全额保障率</div> 
+                </div> 
+                <div class="reveal glass-effect rounded-2xl p-6 text-center" style="transition-delay: 0.2s"> 
+                    <div class="text-3xl font-bold text-purple-400 mb-1">7个工作日</div> 
+                    <div class="text-xs text-gray-400">快速偿付时限</div> 
+                </div> 
+                <div class="reveal glass-effect rounded-2xl p-6 text-center" style="transition-delay: 0.3s"> 
+                    <div class="text-3xl font-bold text-pink-400 mb-1">4000+</div> 
+                    <div class="text-xs text-gray-400">参加机构数量</div> 
+                </div> 
+                <div class="reveal glass-effect rounded-2xl p-6 text-center" style="transition-delay: 0.4s"> 
+                    <div class="text-3xl font-bold text-yellow-400 mb-1">0元</div> 
+                    <div class="text-xs text-gray-400">存款人缴费</div> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+
+    <!-- 第三屏：交互式计算器 --> 
+    <section id="calculator" class="py-20 px-4 bg-gradient-to-b from-slate-900 to-blue-900/30"> 
+        <div class="max-w-md mx-auto"> 
+            <div class="reveal text-center mb-8"> 
+                <h2 class="text-3xl font-bold mb-4">保障计算器</h2> 
+                <p class="text-blue-200">输入您的存款金额，查看保障情况</p> 
+            </div> 
+            <div class="reveal glass-effect rounded-3xl p-6 mb-6"> 
+                <div class="mb-6"> 
+                    <label class="block text-sm text-gray-400 mb-2">存款金额（万元）</label> 
+                    <input type="range" id="amountRange" min="0" max="100" value="30" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500"> 
+                    <div class="flex justify-between mt-2 text-xs text-gray-500"> 
+                        <span>0万</span> 
+                        <span>50万</span> 
+                        <span>100万</span> 
+                    </div> 
+                </div> 
+                <div class="text-center mb-6"> 
+                    <div class="text-5xl font-black text-white mb-2"> 
+                        <span id="displayAmount">30</span><span class="text-2xl text-gray-400">万元</span> 
+                    </div> 
+                </div> 
+                <!-- 可视化图表 --> 
+                <div class="relative h-48 bg-slate-800/50 rounded-2xl p-4 overflow-hidden"> 
+                    <div class="absolute inset-0 flex items-end justify-center gap-2 px-4 pb-4"> 
+                        <div id="bar1" class="w-16 bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg transition-all duration-500 relative group" style="height: 60%"> 
+                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">受保障</div> 
+                        </div> 
+                        <div id="bar2" class="w-16 bg-slate-600 rounded-t-lg transition-all duration-500 relative group" style="height: 0%"> 
+                            <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">超出部分</div> 
+                        </div> 
+                    </div> 
+                    <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-600"></div> 
+                    <div class="absolute top-1/2 left-0 right-0 border-t border-dashed border-green-500/50"> 
+                        <span class="absolute right-2 -top-6 text-xs text-green-400">50万保障线</span> 
+                    </div> 
+                </div> 
+                <div id="resultText" class="mt-4 p-4 rounded-xl bg-green-500/20 border border-green-500/30 text-center"> 
+                    <div class="text-green-400 font-bold mb-1">全额保障 ✓</div> 
+                    <div class="text-sm text-gray-300">您的存款在安全范围内</div> 
+                </div> 
+            </div> 
+            <!-- 提示卡片 --> 
+            <div class="reveal glass-effect rounded-2xl p-4 flex items-start gap-3" style="transition-delay: 0.2s"> 
+                <div class="w-8 h-8 bg-yellow-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1"> 
+                    <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path> 
+                    </svg> 
+                </div> 
+                <div class="text-sm text-gray-300"> 
+                    <strong class="text-white block mb-1">分散存款更安心</strong> 
+                    同一家银行超出50万部分，建议分散存入不同银行，均可享受保障。 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+
+    <!-- 第四屏：保障流程 --> 
+    <section class="py-20 px-4 bg-slate-900"> 
+        <div class="max-w-md mx-auto"> 
+            <div class="reveal text-center mb-12"> 
+                <h2 class="text-3xl font-bold mb-4">保障流程</h2> 
+                <p class="text-blue-200">简单三步，安心无忧</p> 
+            </div> 
+            <div class="space-y-6"> 
+                <!-- 步骤1 --> 
+                <div class="reveal flex gap-4 items-start" style="transition-delay: 0.1s"> 
+                    <div class="relative"> 
+                        <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center font-bold text-xl shadow-lg shadow-blue-500/50">1</div> 
+                        <div class="absolute top-12 left-1/2 w-0.5 h-16 bg-gradient-to-b from-blue-500 to-transparent -translate-x-1/2"></div> 
+                    </div> 
+                    <div class="flex-1 glass-effect rounded-2xl p-5"> 
+                        <h3 class="font-bold text-lg mb-2 text-blue-400">识别标识</h3> 
+                        <p class="text-sm text-gray-300">认准银行网点存款保险标识，或查询中国人民银行官网公布的参加名单。</p> 
+                    </div> 
+                </div> 
+                <!-- 步骤2 --> 
+                <div class="reveal flex gap-4 items-start" style="transition-delay: 0.2s"> 
+                    <div class="relative"> 
+                        <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center font-bold text-xl shadow-lg shadow-purple-500/50">2</div> 
+                        <div class="absolute top-12 left-1/2 w-0.5 h-16 bg-gradient-to-b from-purple-500 to-transparent -translate-x-1/2"></div> 
+                    </div> 
+                    <div class="flex-1 glass-effect rounded-2xl p-5"> 
+                        <h3 class="font-bold text-lg mb-2 text-purple-400">安心存款</h3> 
+                        <p class="text-sm text-gray-300">在同一家银行的本外币存款合并计算，50万元以内全额保障，无需存款人缴纳保费。</p> 
+                    </div> 
+                </div> 
+                <!-- 步骤3 --> 
+                <div class="reveal flex gap-4 items-start" style="transition-delay: 0.3s"> 
+                    <div class="relative"> 
+                        <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center font-bold text-xl shadow-lg shadow-green-500/50">3</div> 
+                    </div> 
+                    <div class="flex-1 glass-effect rounded-2xl p-5"> 
+                        <h3 class="font-bold text-lg mb-2 text-green-400">快速偿付</h3> 
+                        <p class="text-sm text-gray-300">如银行发生风险，存款保险基金管理机构将在7个工作日内足额偿付存款。</p> 
+                    </div> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+
+    <!-- 第五屏：常见问题 --> 
+    <section class="py-20 px-4 bg-gradient-to-b from-slate-900 to-blue-900/20"> 
+        <div class="max-w-md mx-auto"> 
+            <div class="reveal text-center mb-12"> 
+                <h2 class="text-3xl font-bold mb-4">常见疑问</h2> 
+                <p class="text-blue-200">为您解答最关心的几个问题</p> 
+            </div> 
+            <div class="space-y-4"> 
+                <div class="reveal accordion-item glass-effect rounded-2xl overflow-hidden" style="transition-delay: 0.1s"> 
+                    <button class="w-full px-6 py-4 flex justify-between items-center text-left" onclick="toggleAccordion(this)"> 
+                        <span class="font-bold">哪些银行参加存款保险？</span> 
+                        <svg class="accordion-icon w-5 h-5 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path> 
+                        </svg> 
+                    </button> 
+                    <div class="accordion-content px-6"> 
+                        <p class="pb-4 text-gray-300 text-sm">我国境内设立的商业银行、农村合作银行、农村信用合作社等吸收存款的银行业金融机构都应当参加存款保险。您可以在银行网点查看存款保险标识，或访问中国人民银行官网查询具体名单。</p> 
+                    </div> 
+                </div> 
+                <div class="reveal accordion-item glass-effect rounded-2xl overflow-hidden" style="transition-delay: 0.2s"> 
+                    <button class="w-full px-6 py-4 flex justify-between items-center text-left" onclick="toggleAccordion(this)"> 
+                        <span class="font-bold">存款人需要交保费吗？</span> 
+                        <svg class="accordion-icon w-5 h-5 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path> 
+                        </svg> 
+                    </button> 
+                    <div class="accordion-content px-6"> 
+                        <p class="pb-4 text-gray-300 text-sm">不需要。存款保险制度的资金主要来源于参加存款保险的金融机构，存款人无需缴纳任何费用即可享受保障。</p> 
+                    </div> 
+                </div> 
+                <div class="reveal accordion-item glass-effect rounded-2xl overflow-hidden" style="transition-delay: 0.3s"> 
+                    <button class="w-full px-6 py-4 flex justify-between items-center text-left" onclick="toggleAccordion(this)"> 
+                        <span class="font-bold">理财产品受保障吗？</span> 
+                        <svg class="accordion-icon w-5 h-5 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path> 
+                        </svg> 
+                    </button> 
+                    <div class="accordion-content px-6"> 
+                        <p class="pb-4 text-gray-300 text-sm">不受保障。存款保险只保障储蓄存款（包括活期存款、定期存款、大额存单等），银行理财产品、基金、保险等投资类产品不在保障范围内。</p> 
+                    </div> 
+                </div> 
+                <div class="reveal accordion-item glass-effect rounded-2xl overflow-hidden" style="transition-delay: 0.4s"> 
+                    <button class="w-full px-6 py-4 flex justify-between items-center text-left" onclick="toggleAccordion(this)"> 
+                        <span class="font-bold">50万限额会调整吗？</span> 
+                        <svg class="accordion-icon w-5 h-5 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path> 
+                        </svg> 
+                    </button> 
+                    <div class="accordion-content px-6"> 
+                        <p class="pb-4 text-gray-300 text-sm">中国人民银行会同国务院有关部门可以根据经济发展、存款结构变化、金融风险状况等因素调整最高偿付限额，报国务院批准后公布执行。</p> 
+                    </div> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+
+    <!-- 第六屏：行动号召 --> 
+    <section class="py-20 px-4 bg-gradient-to-t from-blue-900 to-slate-900 relative overflow-hidden"> 
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%234f46e5\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div> 
+        <div class="max-w-md mx-auto text-center relative z-10"> 
+            <div class="reveal"> 
+                <h2 class="text-3xl font-bold mb-6">守护财富，从今天开始</h2> 
+                <p class="text-blue-200 mb-8">了解存款保险，让您的每一分钱都有国家信用背书</p> 
+                <div class="glass-effect rounded-3xl p-8 mb-8"> 
+                    <div class="flex justify-center mb-6"> 
+                        <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center animate-pulse"> 
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path> 
+                            </svg> 
+                        </div> 
+                    </div> 
+                    <h3 class="text-xl font-bold mb-2">已了解存款保险制度</h3> 
+                    <p class="text-sm text-gray-400 mb-6">分享给家人朋友，让更多人了解这一惠民政策</p> 
+                    <button onclick="showWxShare()" class="ripple w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-xl font-bold shadow-lg transform transition hover:scale-105 flex items-center justify-center gap-2"> 
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path> 
+                        </svg> 
+                        分享给朋友 
+                    </button> 
+                </div> 
+                <div class="text-xs text-gray-500"> 
+                    <p>本宣传内容基于《存款保险条例》</p> 
+                    <p class="mt-2">具体条款以中国人民银行官方解释为准</p> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+
+    <!-- 微信分享引导层 -->
+    <div class="wx-share-mask" id="wxShareMask" onclick="hideWxShare()">
+        <div class="wx-share-tip">
+            请点击右上角<br>选择「分享到朋友」
+        </div>
+    </div>
+
+    <script> 
+        // 初始化粒子背景 
+        function initParticles() { 
+            const container = document.getElementById('particles'); 
+            const particleCount = 20; 
+            for (let i = 0; i < particleCount; i++) { 
+                const particle = document.createElement('div'); 
+                particle.className = 'particle'; 
+                const size = Math.random() * 4 + 2; 
+                particle.style.width = size + 'px'; 
+                particle.style.height = size + 'px'; 
+                particle.style.left = Math.random() * 100 + '%'; 
+                particle.style.top = Math.random() * 100 + '%'; 
+                particle.style.opacity = Math.random() * 0.5 + 0.1; 
+                particle.style.animation = `float ${Math.random() * 10 + 5}s ease-in-out infinite`; 
+                particle.style.animationDelay = Math.random() * 5 + 's'; 
+                container.appendChild(particle); 
+            } 
+        } 
+        // 滚动监听 
+        function initScrollListener() { 
+            const navbar = document.getElementById('navbar'); 
+            const reveals = document.querySelectorAll('.reveal'); 
+            const progressBars = document.querySelectorAll('.progress-bar'); 
+            const observer = new IntersectionObserver((entries) => { 
+                entries.forEach(entry => { 
+                    if (entry.isIntersecting) { 
+                        entry.target.classList.add('active'); 
+                        // 如果是进度条，触发动画 
+                        if (entry.target.classList.contains('progress-bar')) { 
+                            entry.target.style.width = entry.target.getAttribute('data-width'); 
+                        } 
+                    } 
+                }); 
+            }, { threshold: 0.1 }); 
+            reveals.forEach(el => observer.observe(el)); 
+            progressBars.forEach(el => observer.observe(el)); 
+            // 导航栏显示/隐藏 
+            window.addEventListener('scroll', () => { 
+                if (window.scrollY > 100) { 
+                    navbar.classList.remove('opacity-0', '-translate-y-full'); 
+                } else { 
+                    navbar.classList.add('opacity-0', '-translate-y-full'); 
+                } 
+            }); 
+        } 
+        // 计算器功能 
+        function initCalculator() { 
+            const range = document.getElementById('amountRange'); 
+            const display = document.getElementById('displayAmount'); 
+            const bar1 = document.getElementById('bar1'); 
+            const bar2 = document.getElementById('bar2'); 
+            const resultText = document.getElementById('resultText'); 
+            range.addEventListener('input', (e) => { 
+                const value = parseInt(e.target.value); 
+                display.textContent = value; 
+                // 计算柱状图高度 
+                const protectedHeight = Math.min(value / 50 * 100, 100); 
+                const excessHeight = value > 50 ? (value - 50) / 50 * 100 : 0; 
+                bar1.style.height = protectedHeight + '%'; 
+                bar2.style.height = excessHeight + '%'; 
+                // 更新结果文本 
+                if (value <= 50) { 
+                    resultText.className = 'mt-4 p-4 rounded-xl bg-green-500/20 border border-green-500/30 text-center'; 
+                    resultText.innerHTML = ` 
+                        <div class="text-green-400 font-bold mb-1">全额保障 ✓</div> 
+                        <div class="text-sm text-gray-300">您的 ${value} 万元存款全额受保障</div> 
+                    `; 
+                } else { 
+                    resultText.className = 'mt-4 p-4 rounded-xl bg-yellow-500/20 border border-yellow-500/30 text-center'; 
+                    resultText.innerHTML = ` 
+                        <div class="text-yellow-400 font-bold mb-1">部分保障</div> 
+                        <div class="text-sm text-gray-300">50万元全额保障，超出${value - 50}万元建议分散存放</div> 
+                    `; 
+                } 
+            }); 
+        } 
+        // 手风琴切换 
+        function toggleAccordion(btn) { 
+            const item = btn.parentElement; 
+            const isActive = item.classList.contains('active'); 
+            // 关闭所有 
+            document.querySelectorAll('.accordion-item').forEach(el => { 
+                el.classList.remove('active'); 
+            }); 
+            // 如果当前未激活，则激活 
+            if (!isActive) { 
+                item.classList.add('active'); 
+            } 
+        } 
+
+        // 微信简单分享引导
+        function showWxShare() {
+            document.getElementById('wxShareMask').style.display = 'block';
+        }
+        function hideWxShare() {
+            document.getElementById('wxShareMask').style.display = 'none';
+        }
+
+        // 平滑滚动 
+        function scrollToSection(id) { 
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); 
+        } 
+        function scrollToTop() { 
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        } 
+        // 初始化 
+        document.addEventListener('DOMContentLoaded', () => { 
+            initParticles(); 
+            initScrollListener(); 
+            initCalculator(); 
+        }); 
+    </script> 
+</body> 
+</html>
